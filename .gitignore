@@ -1,0 +1,30 @@
+# Virtual Environment
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables (IMPORTANT)
+.env
+
+# IDE settings
+.idea/
+.vscode/
+
+# Pytest cache
+.pytest_cache/
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# FAISS index (generated at runtime)
+data/faiss_index/
+
+# OS files
+.DS_Store
+Thumbs.db
