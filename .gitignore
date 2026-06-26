@@ -1,30 +1,64 @@
+# =========================
 # Virtual Environment
+# =========================
 venv/
+.venv/
 
-# Python cache
+# =========================
+# Python Cache
+# =========================
 __pycache__/
 *.py[cod]
+*$py.class
 
-# Environment variables (IMPORTANT)
+# =========================
+# Environment Variables
+# =========================
 .env
+.env.*
 
-# IDE settings
-.idea/
+# =========================
+# IDE Settings
+# =========================
 .vscode/
+.idea/
 
-# Pytest cache
+# =========================
+# Testing & Coverage
+# =========================
 .pytest_cache/
-
-# Coverage reports
 .coverage
+.coverage.*
 htmlcov/
 
+# =========================
 # Logs
+# =========================
 *.log
 
-# FAISS index (generated at runtime)
+# =========================
+# FAISS & Vector DB Artifacts
+# =========================
 data/faiss_index/
+*.faiss
+*.index
+*.pkl
 
-# OS files
+# =========================
+# Python Tooling Cache
+# =========================
+.mypy_cache/
+.ruff_cache/
+
+# =========================
+# Build Artifacts
+# =========================
+build/
+dist/
+*.egg-info/
+
+# =========================
+# OS Files
+# =========================
 .DS_Store
 Thumbs.db
