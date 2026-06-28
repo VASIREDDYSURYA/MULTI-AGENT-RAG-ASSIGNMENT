@@ -40,9 +40,8 @@ htmlcov/
 # FAISS & Vector DB Artifacts
 # =========================
 data/faiss_index/
-*.faiss
-*.index
-*.pkl
+# FAISS backup files only
+*.bak
 
 # =========================
 # Python Tooling Cache
