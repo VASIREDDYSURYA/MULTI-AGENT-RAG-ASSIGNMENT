@@ -23,6 +23,7 @@ class OrchestratorAgent:
         # RAG Queries
         # -----------------------------
         if intent == "rag":
+
             result = self.rag_agent.handle(
                 query
             )
@@ -36,6 +37,7 @@ class OrchestratorAgent:
         # Weather Queries
         # -----------------------------
         elif intent == "weather":
+
             result = await self.tool_agent.get_weather()
 
             return {
@@ -50,12 +52,18 @@ class OrchestratorAgent:
 
             query_lower = query.lower()
 
+            # -------------------------
             # Add Task
-            if (
-                "add task" in query_lower
-                or "create task" in query_lower
-                or "new task" in query_lower
+            # -------------------------
+            if any(
+                keyword in query_lower
+                for keyword in [
+                    "add task",
+                    "create task",
+                    "new task"
+                ]
             ):
+
                 task = re.sub(
                     r"(add task|create task|new task)",
                     "",
@@ -73,12 +81,24 @@ class OrchestratorAgent:
                     "response": result
                 }
 
+            # -------------------------
             # List Tasks
-            elif (
-                "list tasks" in query_lower
-                or "show tasks" in query_lower
-                or query_lower.strip() == "tasks"
+            # -------------------------
+            elif any(
+                keyword in query_lower
+                for keyword in [
+                    "list tasks",
+                    "show tasks",
+                    "show my tasks",
+                    "my tasks",
+                    "display tasks",
+                    "display my tasks",
+                    "view tasks",
+                    "view my tasks",
+                    "tasks"
+                ]
             ):
+
                 result = await self.tool_agent.list_tasks()
 
                 return {
@@ -87,17 +107,76 @@ class OrchestratorAgent:
                     "response": result
                 }
 
-            # Delete Task
+            # -------------------------
+            # Update Task
+            # -------------------------
             elif (
-                "delete task" in query_lower
-                or "remove task" in query_lower
+                "update task" in query_lower
+                or "edit task" in query_lower
+                or "rename task" in query_lower
             ):
+
+                match = re.search(
+                    r"\d+",
+                    query
+                )
+
+                if not match:
+
+                    return {
+                        "intent": "todo",
+                        "action": "update_task",
+                        "response": (
+                            "Please provide a valid task ID."
+                        )
+                    }
+
+                task_id = int(
+                    match.group()
+                )
+
+                new_task = re.sub(
+                    r"(update task|edit task|rename task)",
+                    "",
+                    query,
+                    flags=re.IGNORECASE
+                )
+
+                new_task = re.sub(
+                    r"\d+",
+                    "",
+                    new_task
+                ).strip()
+
+                result = await self.tool_agent.update_task(
+                    task_id,
+                    new_task
+                )
+
+                return {
+                    "intent": "todo",
+                    "action": "update_task",
+                    "response": result
+                }
+
+            # -------------------------
+            # Delete Task
+            # -------------------------
+            elif any(
+                keyword in query_lower
+                for keyword in [
+                    "delete task",
+                    "remove task"
+                ]
+            ):
+
                 match = re.search(
                     r"\d+",
                     query
                 )
 
                 if match:
+
                     task_id = int(
                         match.group()
                     )
@@ -120,17 +199,24 @@ class OrchestratorAgent:
                     )
                 }
 
+            # -------------------------
             # Complete Task
-            elif (
-                "complete task" in query_lower
-                or "finish task" in query_lower
+            # -------------------------
+            elif any(
+                keyword in query_lower
+                for keyword in [
+                    "complete task",
+                    "finish task"
+                ]
             ):
+
                 match = re.search(
                     r"\d+",
                     query
                 )
 
                 if match:
+
                     task_id = int(
                         match.group()
                     )

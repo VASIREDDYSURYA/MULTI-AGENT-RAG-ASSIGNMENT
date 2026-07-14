@@ -1,4 +1,3 @@
-import re
 import logging
 from groq import Groq
 
@@ -20,24 +19,92 @@ class IntentClassifier:
         query: str
     ) -> str:
         """
-        Classify incoming request into:
+        Classify user query into one of:
         - rag
         - weather
         - todo
         """
 
-        try:
-            system_prompt = """
-Classify the user request into exactly one category.
+        # ---------- Rule-based shortcuts ----------
+        shortcut = self._rule_based_shortcut(query)
 
-Valid categories:
+        if shortcut is not None:
+            logger.info(
+                f"Rule-based classifier selected '{shortcut}'."
+            )
+            return shortcut
+
+        # ---------- LLM Classification ----------
+        try:
+
+            system_prompt = """
+You are an intent classifier.
+
+Choose EXACTLY ONE category.
+
+Categories:
 
 rag
 weather
 todo
 
-Return only the category name.
-No explanation.
+Definitions:
+
+rag:
+Questions about hosting, domains, SSL, email,
+passwords, DNS, websites, accounts, products,
+FAQ knowledge, technical support, or anything
+that should be answered from the FAQ dataset.
+
+weather:
+ONLY weather, temperature, forecast,
+rain, humidity, climate, wind.
+
+todo:
+Managing personal tasks such as
+adding, listing, deleting,
+updating or completing tasks.
+
+Examples:
+
+How do I activate SSL?
+-> rag
+
+How can I reset my password?
+-> rag
+
+I forgot my account password.
+-> rag
+
+How do I update WHOIS?
+-> rag
+
+What is DNS?
+-> rag
+
+Show my tasks.
+-> todo
+
+Delete task 3.
+-> todo
+
+Add a task.
+-> todo
+
+What's the weather today?
+-> weather
+
+Will it rain tomorrow?
+-> weather
+
+Temperature in Mumbai.
+-> weather
+
+Return ONLY ONE WORD.
+
+rag
+weather
+todo
 """
 
             response = self.client.chat.completions.create(
@@ -75,62 +142,108 @@ No explanation.
                 return intent
 
             raise ValueError(
-                f"Invalid intent returned: {intent}"
+                f"Unexpected intent: {intent}"
             )
 
         except Exception as exc:
+
             logger.warning(
-                f"LLM intent classification failed: {exc}"
+                f"LLM classification failed: {exc}"
             )
 
             return self._rule_based_fallback(
                 query
             )
 
+    def _rule_based_shortcut(
+        self,
+        query: str
+    ):
+
+        q = query.lower()
+
+        weather_keywords = [
+            "weather",
+            "temperature",
+            "forecast",
+            "humidity",
+            "wind",
+            "rain",
+            "snow",
+            "climate"
+        ]
+
+        todo_keywords = [
+            "task",
+            "tasks",
+            "todo",
+            "remind",
+            "add task",
+            "create task",
+            "new task",
+            "show tasks",
+            "list tasks",
+            "complete task",
+            "delete task",
+            "remove task",
+            "update task"
+        ]
+
+        faq_keywords = [
+            "password",
+            "reset",
+            "ssl",
+            "hosting",
+            "domain",
+            "dns",
+            "email",
+            "mailbox",
+            "website",
+            "wordpress",
+            "cpanel",
+            "control panel",
+            "ftp",
+            "renew",
+            "whois",
+            "backup",
+            "restore",
+            "account",
+            "server",
+            "migration",
+            "security"
+        ]
+
+        if any(
+            word in q
+            for word in weather_keywords
+        ):
+            return "weather"
+
+        if any(
+            word in q
+            for word in todo_keywords
+        ):
+            return "todo"
+
+        if any(
+            word in q
+            for word in faq_keywords
+        ):
+            return "rag"
+
+        return None
+
     def _rule_based_fallback(
         self,
         query: str
     ) -> str:
         """
-        Fallback classifier.
+        Final fallback if LLM fails.
         """
 
-        query = query.lower()
+        shortcut = self._rule_based_shortcut(query)
 
-        weather_keywords = [
-            "weather",
-            "temperature",
-            "rain",
-            "forecast",
-            "climate"
-        ]
-
-        todo_keywords = [
-            "todo",
-            "task",
-            "tasks",
-            "remind",
-            "add task",
-            "create task",
-            "new task",
-            "list tasks",
-            "show tasks",
-            "delete task",
-            "remove task",
-            "complete task",
-            "finish task"
-        ]
-
-        if any(
-            keyword in query
-            for keyword in weather_keywords
-        ):
-            return "weather"
-
-        if any(
-            keyword in query
-            for keyword in todo_keywords
-        ):
-            return "todo"
+        if shortcut is not None:
+            return shortcut
 
         return "rag"

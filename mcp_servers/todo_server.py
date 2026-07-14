@@ -102,6 +102,11 @@ def delete_task(task_id: int):
     )
 
     conn.commit()
+
+    if cursor.rowcount == 0:
+        conn.close()
+        return f"Task {task_id} does not exist."
+
     conn.close()
 
     return f"Deleted task {task_id}"
@@ -123,9 +128,48 @@ def complete_task(task_id: int):
     )
 
     conn.commit()
+
+    if cursor.rowcount == 0:
+        conn.close()
+        return f"Task {task_id} does not exist."
+
     conn.close()
 
     return f"Completed task {task_id}"
+
+
+@mcp.tool()
+def update_task(
+    task_id: int,
+    new_task: str
+):
+    conn = sqlite3.connect(DB_PATH)
+
+    cursor = conn.cursor()
+
+    cursor.execute(
+        """
+        UPDATE todos
+        SET task=?
+        WHERE id=?
+        """,
+        (
+            new_task,
+            task_id
+        )
+    )
+
+    conn.commit()
+
+    if cursor.rowcount == 0:
+        conn.close()
+        return f"Task {task_id} does not exist."
+
+    conn.close()
+
+    return (
+        f"Task {task_id} updated successfully."
+    )
 
 
 if __name__ == "__main__":

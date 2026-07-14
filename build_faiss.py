@@ -15,10 +15,19 @@ df = load_faq_data(
 
 df = clean_dataframe(df)
 
-questions = df["question"].tolist()
+documents = [
+    (
+        f"Question: {q}\n"
+        f"Answer: {a}"
+    )
+    for q, a in zip(
+        df["question"],
+        df["answer"]
+    )
+]
 
 embeddings = generate_embeddings(
-    questions
+    documents
 )
 
 index = build_faiss_index(

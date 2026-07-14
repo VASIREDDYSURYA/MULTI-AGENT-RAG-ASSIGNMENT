@@ -184,3 +184,42 @@ class FastMCPTool:
                     "the requested task."
                 )
             }
+        
+    async def update_task(
+        self,
+        task_id: int,
+        new_task: str
+    ):
+        try:
+            async with Client(
+                self.server_url
+            ) as client:
+
+                result = (
+                    await client.call_tool(
+                        "update_task",
+                        {
+                            "task_id": task_id,
+                            "new_task": new_task
+                        }
+                    )
+                )
+
+            return {
+                "success": True,
+                "data": result
+            }
+
+        except Exception as exc:
+
+            logger.exception(
+                f"Update task failed: {exc}"
+            )
+
+            return {
+                "success": False,
+                "message": (
+                    "Unable to update "
+                    "the requested task."
+                )
+            }        

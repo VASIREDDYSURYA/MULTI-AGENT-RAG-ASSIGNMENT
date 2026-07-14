@@ -16,14 +16,17 @@ def build_faiss_index(
 
     dimension = len(embeddings[0])
 
-    index = faiss.IndexFlatL2(dimension)
+    index = faiss.IndexFlatIP(dimension)
 
-    index.add(
-        np.array(
-            embeddings,
-            dtype=np.float32
-        )
-    )
+    vectors = np.array(
+    embeddings,
+    dtype=np.float32
+)
+
+    faiss.normalize_L2(vectors)
+
+    index.add(vectors)
+
 
     logger.info(
         f"FAISS index created with {index.ntotal} vectors."

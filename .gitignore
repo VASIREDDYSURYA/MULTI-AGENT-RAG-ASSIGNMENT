@@ -37,6 +37,11 @@ htmlcov/
 *.log
 
 # =========================
+# SQLite Databases
+# =========================
+*.db
+
+# =========================
 # FAISS & Vector DB Artifacts
 # =========================
 data/faiss_index/

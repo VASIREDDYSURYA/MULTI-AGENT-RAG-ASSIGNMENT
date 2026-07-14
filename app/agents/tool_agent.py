@@ -130,3 +130,25 @@ class ToolAgent:
                 .text
             )
         }
+    
+    async def update_task(
+        self,
+        task_id: int,
+        new_task: str
+    ):
+        result = await self.todo_tool.update_task(
+            task_id,
+            new_task
+        )
+
+        if not result["success"]:
+            return result
+
+        return {
+            "success": True,
+            "message": (
+                result["data"]
+                .content[0]
+                .text
+            )
+        }    

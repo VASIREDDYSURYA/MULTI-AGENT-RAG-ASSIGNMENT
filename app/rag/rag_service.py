@@ -31,6 +31,27 @@ class RAGService:
                 top_k=3
             )
 
+            # ===============================
+            # DEBUG: Print retrieved documents
+            # ===============================
+            print("\n" + "=" * 80)
+            print("RAG DEBUG")
+            print(f"User Query: {query}")
+            print("-" * 80)
+
+            if retrieved_docs:
+                print("Retrieved Documents:")
+                for i, doc in enumerate(retrieved_docs, start=1):
+                    print(f"\nDocument {i}")
+                    print(f"Question : {doc['question']}")
+                    print(f"Answer   : {doc['answer']}")
+                    print(f"Score    : {doc['score']}")
+            else:
+                print("No documents retrieved.")
+
+            print("=" * 80 + "\n")
+            # ===============================
+
             if not retrieved_docs:
                 logger.warning(
                     "No relevant documents retrieved."
@@ -101,6 +122,15 @@ User Question:
                 .content
                 .strip()
             )
+
+            # ===============================
+            # DEBUG: Print LLM Response
+            # ===============================
+            print("\n" + "=" * 80)
+            print("LLM RESPONSE")
+            print(answer)
+            print("=" * 80 + "\n")
+            # ===============================
 
             if (
                 "i don't have enough information"

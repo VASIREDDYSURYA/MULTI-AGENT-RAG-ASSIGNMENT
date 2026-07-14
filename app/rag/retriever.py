@@ -1,5 +1,6 @@
 import numpy as np
 import logging
+import faiss
 
 from app.rag.embedding_service import (
     generate_embedding
@@ -55,6 +56,8 @@ class FAQRetriever:
                 dtype=np.float32
             )
 
+            faiss.normalize_L2(query_vector)
+
             distances, indices = (
                 self.index.search(
                     query_vector,
@@ -72,6 +75,10 @@ class FAQRetriever:
                     continue
 
                 faq = self.metadata[idx]
+
+                print("\n-----------------------------")
+                print("Retrieved Question:", faq["question"])
+                print("Distance:", float(distance))
 
                 results.append(
                     {
