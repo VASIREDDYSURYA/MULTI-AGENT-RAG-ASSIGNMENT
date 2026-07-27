@@ -16,7 +16,9 @@ tool_agent = ToolAgent()
 async def list_tasks(
     current_user=Depends(get_current_user)
 ):
-    result = await tool_agent.list_tasks()
+    result = await tool_agent.list_tasks(
+        current_user["username"]
+    )
 
     return result
 
@@ -27,6 +29,7 @@ async def add_task(
     current_user=Depends(get_current_user)
 ):
     result = await tool_agent.add_task(
+        current_user["username"],
         task
     )
 
@@ -40,6 +43,7 @@ async def update_task(
     current_user=Depends(get_current_user)
 ):
     result = await tool_agent.update_task(
+        current_user["username"],
         task_id,
         task
     )
@@ -53,6 +57,7 @@ async def complete_task(
     current_user=Depends(get_current_user)
 ):
     result = await tool_agent.complete_task(
+        current_user["username"],
         task_id
     )
 
@@ -65,6 +70,7 @@ async def delete_task(
     current_user=Depends(get_current_user)
 ):
     result = await tool_agent.delete_task(
+        current_user["username"],
         task_id
     )
 

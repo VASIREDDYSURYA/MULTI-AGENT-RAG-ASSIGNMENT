@@ -19,7 +19,8 @@ async def chat(
     current_user=Depends(get_current_user)
 ):
     result = await parent_agent.handle_query(
-        request.query
+        query=request.query,
+        username=current_user["username"]
     )
 
     return {

@@ -4,6 +4,7 @@ from app.agents.orchestrator_agent import (
 
 
 class ParentAgent:
+
     def __init__(self):
         self.orchestrator = (
             OrchestratorAgent()
@@ -11,8 +12,10 @@ class ParentAgent:
 
     async def handle_query(
         self,
-        query: str
+        query: str,
+        username: str
     ):
         return await self.orchestrator.process(
-            query
+            query=query,
+            username=username
         )

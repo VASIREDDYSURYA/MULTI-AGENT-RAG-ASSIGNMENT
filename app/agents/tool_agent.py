@@ -5,6 +5,7 @@ from app.tools.fastmcp_tool import FastMCPTool
 
 
 class ToolAgent:
+
     def __init__(self):
         self.weather_tool = WeatherTool()
         self.todo_tool = FastMCPTool()
@@ -19,9 +20,11 @@ class ToolAgent:
 
     async def add_task(
         self,
+        username: str,
         task: str
     ):
         result = await self.todo_tool.add_task(
+            username,
             task
         )
 
@@ -37,8 +40,13 @@ class ToolAgent:
             )
         }
 
-    async def list_tasks(self):
-        result = await self.todo_tool.list_tasks()
+    async def list_tasks(
+        self,
+        username: str
+    ):
+        result = await self.todo_tool.list_tasks(
+            username
+        )
 
         if not result["success"]:
             return result
@@ -55,9 +63,10 @@ class ToolAgent:
 
         formatted_tasks = []
 
-        for task in tasks_data:
+        for index, task in enumerate(tasks_data, start=1):
             formatted_tasks.append(
                 {
+                    "task_number": index,
                     "id": task[0],
                     "task": task[1],
                     "completed": bool(task[2])
@@ -71,32 +80,14 @@ class ToolAgent:
 
     async def update_task(
         self,
+        username: str,
         task_id: int,
-        task: str
+        new_task: str
     ):
         result = await self.todo_tool.update_task(
+            username,
             task_id,
-            task
-        )
-
-        if not result["success"]:
-            return result
-
-        return {
-            "success": True,
-            "message": (
-                result["data"]
-                .content[0]
-                .text
-            )
-        }
-
-    async def delete_task(
-        self,
-        task_id: int
-    ):
-        result = await self.todo_tool.delete_task(
-            task_id
+            new_task
         )
 
         if not result["success"]:
@@ -113,9 +104,11 @@ class ToolAgent:
 
     async def complete_task(
         self,
+        username: str,
         task_id: int
     ):
         result = await self.todo_tool.complete_task(
+            username,
             task_id
         )
 
@@ -130,15 +123,15 @@ class ToolAgent:
                 .text
             )
         }
-    
-    async def update_task(
+
+    async def delete_task(
         self,
-        task_id: int,
-        new_task: str
+        username: str,
+        task_id: int
     ):
-        result = await self.todo_tool.update_task(
-            task_id,
-            new_task
+        result = await self.todo_tool.delete_task(
+            username,
+            task_id
         )
 
         if not result["success"]:
@@ -151,4 +144,4 @@ class ToolAgent:
                 .content[0]
                 .text
             )
-        }    
+        }

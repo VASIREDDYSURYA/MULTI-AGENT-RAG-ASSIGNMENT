@@ -14,6 +14,7 @@ def init_db():
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS todos(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL,
         task TEXT NOT NULL,
         completed INTEGER DEFAULT 0
     )
@@ -27,14 +28,26 @@ init_db()
 
 
 @mcp.tool()
-def add_task(task: str):
+def add_task(
+    username: str,
+    task: str
+):
     conn = sqlite3.connect(DB_PATH)
 
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO todos(task) VALUES(?)",
-        (task,)
+        """
+        INSERT INTO todos(
+            username,
+            task
+        )
+        VALUES(?, ?)
+        """,
+        (
+            username,
+            task
+        )
     )
 
     conn.commit()
@@ -44,13 +57,23 @@ def add_task(task: str):
 
 
 @mcp.tool()
-def list_tasks():
+def list_tasks(
+    username: str
+):
     conn = sqlite3.connect(DB_PATH)
 
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT id, task, completed FROM todos"
+        """
+        SELECT
+            id,
+            task,
+            completed
+        FROM todos
+        WHERE username=?
+        """,
+        (username,)
     )
 
     tasks = cursor.fetchall()
@@ -62,84 +85,7 @@ def list_tasks():
 
 @mcp.tool()
 def update_task(
-    task_id: int,
-    task: str
-):
-    conn = sqlite3.connect(DB_PATH)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        UPDATE todos
-        SET task=?
-        WHERE id=?
-        """,
-        (
-            task,
-            task_id
-        )
-    )
-
-    conn.commit()
-    conn.close()
-
-    return (
-        f"Updated task {task_id}: "
-        f"{task}"
-    )
-
-
-@mcp.tool()
-def delete_task(task_id: int):
-    conn = sqlite3.connect(DB_PATH)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        "DELETE FROM todos WHERE id=?",
-        (task_id,)
-    )
-
-    conn.commit()
-
-    if cursor.rowcount == 0:
-        conn.close()
-        return f"Task {task_id} does not exist."
-
-    conn.close()
-
-    return f"Deleted task {task_id}"
-
-
-@mcp.tool()
-def complete_task(task_id: int):
-    conn = sqlite3.connect(DB_PATH)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        UPDATE todos
-        SET completed=1
-        WHERE id=?
-        """,
-        (task_id,)
-    )
-
-    conn.commit()
-
-    if cursor.rowcount == 0:
-        conn.close()
-        return f"Task {task_id} does not exist."
-
-    conn.close()
-
-    return f"Completed task {task_id}"
-
-
-@mcp.tool()
-def update_task(
+    username: str,
     task_id: int,
     new_task: str
 ):
@@ -151,11 +97,14 @@ def update_task(
         """
         UPDATE todos
         SET task=?
-        WHERE id=?
+        WHERE
+            id=?
+        AND username=?
         """,
         (
             new_task,
-            task_id
+            task_id,
+            username
         )
     )
 
@@ -163,13 +112,89 @@ def update_task(
 
     if cursor.rowcount == 0:
         conn.close()
-        return f"Task {task_id} does not exist."
+        return (
+            "Task not found or you are not "
+            "authorized to update it."
+        )
 
     conn.close()
 
     return (
         f"Task {task_id} updated successfully."
     )
+
+
+@mcp.tool()
+def complete_task(
+    username: str,
+    task_id: int
+):
+    conn = sqlite3.connect(DB_PATH)
+
+    cursor = conn.cursor()
+
+    cursor.execute(
+        """
+        UPDATE todos
+        SET completed=1
+        WHERE
+            id=?
+        AND username=?
+        """,
+        (
+            task_id,
+            username
+        )
+    )
+
+    conn.commit()
+
+    if cursor.rowcount == 0:
+        conn.close()
+        return (
+            "Task not found or you are not "
+            "authorized to complete it."
+        )
+
+    conn.close()
+
+    return f"Completed task {task_id}"
+
+
+@mcp.tool()
+def delete_task(
+    username: str,
+    task_id: int
+):
+    conn = sqlite3.connect(DB_PATH)
+
+    cursor = conn.cursor()
+
+    cursor.execute(
+        """
+        DELETE FROM todos
+        WHERE
+            id=?
+        AND username=?
+        """,
+        (
+            task_id,
+            username
+        )
+    )
+
+    conn.commit()
+
+    if cursor.rowcount == 0:
+        conn.close()
+        return (
+            "Task not found or you are not "
+            "authorized to delete it."
+        )
+
+    conn.close()
+
+    return f"Deleted task {task_id}"
 
 
 if __name__ == "__main__":

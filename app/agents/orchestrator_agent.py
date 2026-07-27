@@ -13,7 +13,8 @@ class OrchestratorAgent:
 
     async def process(
         self,
-        query: str
+        query: str,
+        username: str
     ):
         intent = self.intent_classifier.classify(
             query
@@ -38,7 +39,90 @@ class OrchestratorAgent:
         # -----------------------------
         elif intent == "weather":
 
-            result = await self.tool_agent.get_weather()
+            city = None
+
+            # ------------------------------------
+            # Try to extract city from common
+            # natural language weather queries
+            # ------------------------------------
+            patterns = [
+
+                # Weather in Delhi
+                r"weather\s+in\s+([a-zA-Z\s]+)",
+
+                # What's the weather in Delhi?
+                r"weather.*?\bin\s+([a-zA-Z\s]+)",
+
+                # Temperature in Chennai
+                r"temperature\s+in\s+([a-zA-Z\s]+)",
+
+                # Climate in London
+                r"climate\s+in\s+([a-zA-Z\s]+)",
+
+                # Forecast for Mumbai
+                r"forecast\s+(?:for|in)\s+([a-zA-Z\s]+)",
+
+                # Is it raining in Vijayawada?
+                r"rain(?:ing)?\s+in\s+([a-zA-Z\s]+)",
+
+                # Will it rain in Bangalore?
+                r"rain\s+in\s+([a-zA-Z\s]+)",
+
+                # Is it hot in Delhi?
+                r"hot\s+in\s+([a-zA-Z\s]+)",
+
+                # Is it cold in Kashmir?
+                r"cold\s+in\s+([a-zA-Z\s]+)",
+
+                # How is the weather in Paris?
+                r".*?\bin\s+([a-zA-Z\s]+)",
+
+                # Delhi weather
+                r"([a-zA-Z\s]+)\s+weather",
+
+                # Hyderabad climate
+                r"([a-zA-Z\s]+)\s+climate",
+
+                # Bangalore forecast
+                r"([a-zA-Z\s]+)\s+forecast",
+
+                # Delhi temperature
+                r"([a-zA-Z\s]+)\s+temperature"
+            ]
+
+            for pattern in patterns:
+
+                match = re.search(
+                    pattern,
+                    query,
+                    re.IGNORECASE
+                )
+
+                if match:
+
+                    city = match.group(1)
+
+                    # Remove common unnecessary words
+                    city = re.sub(
+                        r"\b("
+                        r"today|tomorrow|now|currently|"
+                        r"please|this morning|this evening|"
+                        r"this afternoon|right now|"
+                        r"outside|like|is|the|weather|"
+                        r"temperature|forecast|climate"
+                        r")\b",
+                        "",
+                        city,
+                        flags=re.IGNORECASE
+                    )
+
+                    city = city.strip(" ?,.!").title()
+
+                    break
+
+            result = await self.tool_agent.get_weather(
+                city
+            )
 
             return {
                 "intent": "weather",
@@ -72,6 +156,7 @@ class OrchestratorAgent:
                 ).strip()
 
                 result = await self.tool_agent.add_task(
+                    username,
                     task
                 )
 
@@ -99,7 +184,9 @@ class OrchestratorAgent:
                 ]
             ):
 
-                result = await self.tool_agent.list_tasks()
+                result = await self.tool_agent.list_tasks(
+                    username
+                )    
 
                 return {
                     "intent": "todo",
@@ -149,6 +236,7 @@ class OrchestratorAgent:
                 ).strip()
 
                 result = await self.tool_agent.update_task(
+                    username,
                     task_id,
                     new_task
                 )
@@ -182,6 +270,7 @@ class OrchestratorAgent:
                     )
 
                     result = await self.tool_agent.delete_task(
+                        username,
                         task_id
                     )
 
@@ -222,6 +311,7 @@ class OrchestratorAgent:
                     )
 
                     result = await self.tool_agent.complete_task(
+                        username,
                         task_id
                     )
 
